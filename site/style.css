@@ -16,7 +16,7 @@ p { margin: .8rem 0; }
 .mark img { display: block; width: 150px; height: auto; }
 .lecture { color: var(--soft); }
 figure { margin: 1.4rem 0 1.6rem; }
-figure img { display: block; width: 100%; height: auto; }
+figure img, figure video { display: block; width: 100%; height: auto; }
 figcaption { margin-top: .4rem; color: var(--soft); font-size: .92rem; }
 ol { margin: .8rem 0; padding-left: 1.5rem; }
 li { margin: .25rem 0; }
@@ -55,7 +55,7 @@ nav.turn a:last-child { margin-left: auto; text-align: right; }
 /* Text, formulas, and tables of the project */
 .text h3 { margin: 1.8rem 0 .5rem; font-size: 1.15rem; }
 .text ul { margin: .8rem 0; padding-left: 1.5rem; }
-.text figure img { border-radius: 6px; }
+.text figure img, .text figure video { border-radius: 6px; }
 .formula { margin: 1.1rem 0; overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
 .wide { overflow-x: auto; }
 .wide th { padding: .4rem .9rem .4rem 0; text-align: left; vertical-align: bottom; }
@@ -64,7 +64,7 @@ nav.turn a:last-child { margin-left: auto; text-align: right; }
 
 /* Cards */
 .way h2, .notebook h2 { margin: 0; font-size: 1.25rem; }
-.way > picture img, .way > img { display: block; width: 100%; height: 14rem; margin: 0 0 .6rem; border-radius: 6px; object-fit: contain; }
+.way > picture img, .way > img, .way > video { display: block; width: 100%; height: 14rem; margin: 0 0 .6rem; border-radius: 6px; object-fit: contain; }
 .notebook { margin: 1.1rem 0; border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem 1.2rem; }
 .notebook p { margin: .5rem 0; }
 .notebook .time { float: right; margin-left: 1rem; color: var(--soft); }

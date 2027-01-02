@@ -22,6 +22,7 @@ import json
 import re
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 from string import Template
@@ -29,6 +30,7 @@ from typing import NamedTuple
 from urllib.parse import unquote
 
 import pypandoc
+from imageio_ffmpeg import get_ffmpeg_exe
 from PIL import Image
 
 OWNER, NAME = "sci-sbi", "ai-hep-school-2026"
@@ -110,10 +112,32 @@ def figure(match: re.Match[str]) -> str:
     source, alt, caption = match["source"], match["alt"], match["caption"]
     with Image.open(PROJECT / "docs" / source) as picture:
         width, height = picture.size
+    if source.endswith(".gif"):
+        shown = video(source, width, height, alt)
+    else:
+        shown = f'<img src="{source}" width="{width}" height="{height}" loading="lazy" alt="{alt}">'
+    return f"<figure>{shown}<figcaption>{caption}</figcaption></figure>"
+
+
+def video(source: str, width: int, height: int, alt: str) -> str:
+    """Return an animation of the repository as a video: it has less data than the GIF and does not stop while it loads."""
+    name = source.removesuffix(".gif")
     return (
-        f'<figure><img src="{source}" width="{width}" height="{height}" loading="lazy" alt="{alt}">'
-        f"<figcaption>{caption}</figcaption></figure>"
+        f'<video src="{name}.mp4" poster="{name}.webp" width="{width}" height="{height}" aria-label="{alt}" '
+        "autoplay loop muted playsinline></video>"
     )
+
+
+def convert_animation(path: Path, width: int = 1140) -> None:
+    """Replace a GIF of the website by a video and by its first picture, which stands there until the video has loaded."""
+    with Image.open(path) as picture:
+        size = min(width, picture.width), round(picture.height * min(width, picture.width) / picture.width)
+        picture.convert("RGB").resize(size, Image.Resampling.LANCZOS).save(path.with_suffix(".webp"), quality=72)
+    options = ["-vf", f"scale={size[0] // 2 * 2}:{size[1] // 2 * 2}:flags=lanczos", "-c:v", "libx264", "-preset", "slow"]
+    options += ["-tune", "animation", "-crf", "29", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an"]
+    command = [get_ffmpeg_exe(), "-v", "error", "-y", "-i", path, *options]
+    subprocess.run([*command, path.with_suffix(".mp4")], check=True)
+    path.unlink()
 
 
 PICTURE = re.compile(
@@ -274,7 +298,7 @@ class Links(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         for key, value in attrs:
-            if key in {"href", "src", "srcset"} and value:
+            if key in {"href", "src", "srcset", "poster"} and value:
                 self.targets.append(value)
             elif key == "id" and value:
                 self.names.add(value)
@@ -319,8 +343,12 @@ def rename(new: str) -> None:
 def build() -> None:
     shutil.rmtree(SITE, ignore_errors=True)
     shutil.copytree(PROJECT / "docs" / "img", SITE / "project" / "img")
-    shutil.copytree(PRACTICE, SITE / "practice", ignore=shutil.ignore_patterns("README.md", "__pycache__", ".*"))
     (SITE / "img").mkdir()
+    shutil.copy(PROJECT / "docs" / "img" / "photons.gif", SITE / "img")
+    convert_animation(SITE / "img" / "photons.gif", width=640)  # it is small on the front page
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(convert_animation, sorted((SITE / "project" / "img").rglob("*.gif"))))
+    shutil.copytree(PRACTICE, SITE / "practice", ignore=shutil.ignore_patterns("README.md", "__pycache__", ".*"))
     own = PRACTICE / "img" / "icon.svg", *(ROOT / "site" / "img").iterdir()
     for picture in (*own, *(PROJECT / "docs" / "img").glob("sci-sbi-*.svg")):
         shutil.copy(picture, SITE / "img")
