@@ -232,8 +232,8 @@ def contents(body: str) -> str:
     return f'<details class="contents"><summary>On this page</summary><ul>{items}</ul></details>'
 
 
-def write_page(path: str, title: str, description: str, body: str) -> None:
-    """Write one page. ``path`` is relative to the front page."""
+def write_page(path: str, title: str, description: str, body: str, card: str) -> None:
+    """Write one page. ``path`` is relative to the front page. ``card`` is the picture that a chat shows with the link."""
     values = {
         "title": html.escape(title),
         "description": html.escape(description),
@@ -242,6 +242,7 @@ def write_page(path: str, title: str, description: str, body: str) -> None:
         "body": body,
         "address": ADDRESS,
         "repository": REPOSITORY,
+        "card": card,
     }
     (SITE / path).write_text(LAYOUT.substitute(values), encoding="utf-8")
 
@@ -258,7 +259,7 @@ def write_project(page: Page, pages: list[Page]) -> None:
         body = body.replace("</h1>", "</h1>\n" + contents(body), 1)
     title = title_of(page.source)
     text = f'{navigation(pages, page)}<div class="text">\n{body}\n</div>\n{turn(pages, page)}'
-    write_page(f"project/{page.name}.html", title, page.description, text)
+    write_page(f"project/{page.name}.html", title, page.description, text, "project")
 
 
 # ----------------------------------------------------------------------------------------------------------- checks
@@ -320,7 +321,8 @@ def build() -> None:
     shutil.copytree(PROJECT / "docs" / "img", SITE / "project" / "img")
     shutil.copytree(PRACTICE, SITE / "practice", ignore=shutil.ignore_patterns("README.md", "__pycache__", ".*"))
     (SITE / "img").mkdir()
-    for picture in (PRACTICE / "img" / "icon.svg", *(PROJECT / "docs" / "img").glob("sci-sbi-*.svg")):
+    own = PRACTICE / "img" / "icon.svg", *(ROOT / "site" / "img").iterdir()
+    for picture in (*own, *(PROJECT / "docs" / "img").glob("sci-sbi-*.svg")):
         shutil.copy(picture, SITE / "img")
     shutil.copy(ROOT / "site" / "style.css", SITE)
     (SITE / "project" / "notebooks").mkdir()
@@ -329,7 +331,7 @@ def build() -> None:
 
     front = (PAGES / "lecture.html").read_text(encoding="utf-8")
     description = "A lecture with a practice and a project, AI@HEP winter school, 4 January 2027."
-    write_page("index.html", "Simulation-based inference for scientific applications", description, front)
+    write_page("index.html", "Simulation-based inference for scientific applications", description, front, "lecture")
     pages = project_pages()
     for page in pages:
         write_project(page, pages)
