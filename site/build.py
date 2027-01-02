@@ -17,6 +17,7 @@ READMEs hold the same name, because they are read without this script. This comm
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -324,11 +325,20 @@ def missing_targets() -> list[str]:
         for target in links.targets:
             if re.match(r"[a-z]+:", target):
                 continue
-            file, _, name = unquote(target).partition("#")
+            file, _, name = unquote(re.sub(r"\?[^#]*", "", target)).partition("#")
             goal = (path.parent / file).resolve() if file else path
             if not goal.is_file() or (name and name not in pages[goal].names):
                 missing.append(f"{path.relative_to(SITE)}: {target}")
     return missing
+
+
+def version_style() -> None:
+    """Add a version to the address of the style, so that no browser shows a new page with the old style."""
+    version = hashlib.sha256((SITE / "style.css").read_bytes()).hexdigest()[:8]
+    for path in SITE.rglob("*.html"):
+        text = path.read_text(encoding="utf-8")
+        if 'style.css"' in text:
+            path.write_text(text.replace('style.css"', f'style.css?{version}"'), encoding="utf-8")
 
 
 def tracked_texts() -> dict[Path, str]:
@@ -375,6 +385,7 @@ def build() -> None:
     pages = project_pages()
     for page in pages:
         write_project(page, pages)
+    version_style()
 
 
 def main() -> None:
