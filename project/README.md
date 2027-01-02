@@ -184,7 +184,7 @@ originals remain unchanged.
 Further literature on each topic is listed in [docs/reading.md](docs/reading.md).
 
 You can ask questions at any time, also after the school, in the [issues](https://github.com/sci-sbi/ai-hep-school-2026/issues) of this
-repository.
+repository or by email: arsenii.gavrikov@sjtu.edu.cn
 
 ## The package
 

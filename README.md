@@ -19,7 +19,8 @@ The practice and the project of the lecture at the [AI@HEP winter school](https:
 - [**Project**](project): from the light of a single event to neutrino oscillation. Five notebooks with a simulated neutrino
   detector, about 14 hours, at home and at your own pace.
 
-You can ask questions at any time, also after the school, in the [issues](https://github.com/sci-sbi/ai-hep-school-2026/issues).
+You can ask questions at any time, also after the school, in the [issues](https://github.com/sci-sbi/ai-hep-school-2026/issues)
+or by email: arsenii.gavrikov@sjtu.edu.cn
 
 ## License
 

@@ -46,5 +46,5 @@ project.
 
 ## Questions
 
-You can ask at any time, also after the school. Open an [issue](https://github.com/{{repository}}/issues) and write which
-notebook and which task you are working on. You need a GitHub account.
+You can ask at any time, also after the school. Open an [issue](https://github.com/{{repository}}/issues), if you have a
+GitHub account, or write an email to <arsenii.gavrikov@sjtu.edu.cn>. Say which notebook and which task you are working on.
