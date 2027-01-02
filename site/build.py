@@ -120,7 +120,7 @@ def figure(match: re.Match[str]) -> str:
 
 
 def video(source: str, width: int, height: int, alt: str) -> str:
-    """Return an animation of the repository as a video: it has less data than the GIF and does not stop while it loads."""
+    """Return an animation as a video. It has less data than the GIF and does not stop while it loads."""
     name = source.removesuffix(".gif")
     return (
         f'<video src="{name}.mp4" poster="{name}.webp" width="{width}" height="{height}" aria-label="{alt}" '
@@ -129,12 +129,24 @@ def video(source: str, width: int, height: int, alt: str) -> str:
 
 
 def convert_animation(path: Path, width: int = 1140) -> None:
-    """Replace a GIF of the website by a video and by its first picture, which stands there until the video has loaded."""
+    """Replace a GIF of the website by a video and by its first picture, which is there until the video has loaded."""
     with Image.open(path) as picture:
         size = min(width, picture.width), round(picture.height * min(width, picture.width) / picture.width)
         picture.convert("RGB").resize(size, Image.Resampling.LANCZOS).save(path.with_suffix(".webp"), quality=72)
-    options = ["-vf", f"scale={size[0] // 2 * 2}:{size[1] // 2 * 2}:flags=lanczos", "-c:v", "libx264", "-preset", "slow"]
-    options += ["-tune", "animation", "-crf", "29", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an"]
+    options = ["-vf", f"scale={size[0] // 2 * 2}:{size[1] // 2 * 2}:flags=lanczos", "-c:v", "libx264"]
+    options += [
+        "-preset",
+        "slow",
+        "-tune",
+        "animation",
+        "-crf",
+        "29",
+        "-pix_fmt",
+        "yuv420p",
+        "-movflags",
+        "+faststart",
+        "-an",
+    ]
     command = [get_ffmpeg_exe(), "-v", "error", "-y", "-i", path, *options]
     subprocess.run([*command, path.with_suffix(".mp4")], check=True)
     path.unlink()
@@ -257,7 +269,7 @@ def contents(body: str) -> str:
 
 
 def write_page(path: str, title: str, description: str, body: str, card: str) -> None:
-    """Write one page. ``path`` is relative to the front page. ``card`` is the picture that a chat shows with the link."""
+    """Write one page. ``path`` is relative to the front page, ``card`` is the picture for a link in a chat."""
     values = {
         "title": html.escape(title),
         "description": html.escape(description),
