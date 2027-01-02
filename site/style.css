@@ -24,7 +24,7 @@ li { margin: .25rem 0; }
 .way { border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem 1.2rem 1.25rem; }
 .way p { margin: .6rem 0; }
 .cover { display: grid; grid-template-columns: 3fr 2fr; gap: 0 1.3rem; align-items: center; margin: 1.6rem 0 1.1rem; }
-.cover img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.way.cover img { display: block; width: 100%; height: auto; margin: 0; border-radius: 6px; }
 .button { display: block; margin: 1rem 0; padding: .7rem 1rem; border-radius: 8px; background: var(--button); color: #ffffff; font-weight: 600; text-align: center; text-decoration: none; }
 .button:hover, .button:focus-visible { filter: brightness(1.18); }
 .button.later, .button.later:hover { background: var(--field); color: var(--soft); filter: none; cursor: default; }
